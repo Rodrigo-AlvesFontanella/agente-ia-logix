@@ -1,0 +1,6 @@
+flask
+flask-cors
+pyodbc
+google-generativeai
+python-dotenv
+pandas

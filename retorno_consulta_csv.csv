@@ -1,0 +1,11 @@
+tabela_ssrs,tela_logix,modulo
+pedidos,VDP20000,Vendas
+ped_itens,VDP20000,Vendas
+itens,MAN10021,Cadastro
+fat_nf_mestre,VDP40005,Faturamento
+fat_nf_item,VDP40005,Faturamento
+fat_nf_end_entrega,VDP40005,Faturamento
+audit_vdp,VDP0753,Auditoria
+audit_vdp,VDP20000,Auditoria
+pedidos,VDP10000,Vendas
+clientes,VDP10000,Cadastro

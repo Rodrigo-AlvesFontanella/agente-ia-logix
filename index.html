@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agente Logix - Aprendizado Contínuo</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; height: 100vh; margin: 0; }
+        .chat-container { width: 100%; max-width: 600px; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; margin: 20px; }
+        .header { background: #0078d4; color: white; padding: 15px; text-align: center; font-weight: bold; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 10px 15px; border-radius: 15px; max-width: 80%; line-height: 1.4; }
+        .user { background-color: #0078d4; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .bot { background-color: #e4e6eb; color: black; align-self: flex-start; border-bottom-left-radius: 2px; white-space: pre-wrap; }
+        .input-area { padding: 15px; border-top: 1px solid #ddd; display: flex; gap: 10px; background: #fff; }
+        input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+        button { padding: 10px 20px; background: #0078d4; color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #005a9e; }
+        .loading { font-style: italic; color: #888; font-size: 0.8em; margin-left: 10px; display: none;}
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">Agente Logix</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">Olá! Sou seu assistente de banco de dados. Pode me perguntar sobre pedidos ou me ensinar novas regras.</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Digite sua pergunta ou regra..." onkeypress="handleEnter(event)">
+        <button onclick="enviarMensagem()">Enviar</button>
+    </div>
+    <div id="loading" class="loading">Pensando...</div>
+</div>
+
+<script>
+    // --- LÓGICA JAVASCRIPT ---
+    async function enviarMensagem() {
+        const input = document.getElementById('userInput');
+        const texto = input.value;
+        if (!texto) return;
+
+        // 1. Adiciona mensagem do usuário na tela
+        adicionarBalao(texto, 'user');
+        input.value = '';
+        document.getElementById('loading').style.display = 'block';
+
+        try {
+            // 2. Chama o Python (API)
+            const response = await fetch('http://127.0.0.1:5000/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mensagem: texto })
+            });
+
+            const data = await response.json();
+
+            // 3. Adiciona resposta da IA na tela
+            adicionarBalao(data.resposta, 'bot');
+
+        } catch (error) {
+            adicionarBalao("Erro ao conectar com o servidor Python.", 'bot');
+            console.error(error);
+        } finally {
+            document.getElementById('loading').style.display = 'none';
+        }
+    }
+
+    function adicionarBalao(texto, tipo) {
+        const chatBox = document.getElementById('chatBox');
+        const div = document.createElement('div');
+        div.className = `message ${tipo}`;
+        div.innerText = texto;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight; // Rola para baixo
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') enviarMensagem();
+    }
+</script>
+
+</body>
+</html>
